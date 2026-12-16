@@ -1,0 +1,16 @@
+package com.booknest.controller;
+import com.booknest.dto.OrderDtos.*;import com.booknest.entity.*;import com.booknest.repository.*;
+import jakarta.validation.Valid;import org.springframework.http.*;import org.springframework.transaction.annotation.Transactional;import org.springframework.web.bind.annotation.*;
+import java.math.BigDecimal;import java.util.*;
+@RestController @RequestMapping("/api")
+public class OrderController {
+ private final OrderRepository orders;private final UserRepository users;private final BookRepository books;
+ public OrderController(OrderRepository o,UserRepository u,BookRepository b){orders=o;users=u;books=b;}
+ @PostMapping("/orders") @Transactional public ResponseEntity<?> create(@RequestBody @Valid CreateOrderRequest r,java.security.Principal p){AppUser user=users.findByEmailIgnoreCase(p.getName()).orElseThrow();CustomerOrder o=new CustomerOrder();o.setUser(user);o.setRecipientName(r.recipientName());o.setPhone(r.phone());o.setAddress(r.address());o.setEmail(r.email());o.setPaymentMethod(r.paymentMethod()==null?"COD":r.paymentMethod());o.setOrderCode("BN"+System.currentTimeMillis());BigDecimal subtotal=BigDecimal.ZERO;
+  for(ItemRequest item:r.items()){Book b=books.findById(item.bookId()).filter(x->Boolean.TRUE.equals(x.getActive())).orElseThrow(()->new IllegalArgumentException("Sách không tồn tại"));if(b.getStock()<item.quantity())throw new IllegalArgumentException("Không đủ tồn kho: "+b.getTitle());b.setStock(b.getStock()-item.quantity());OrderItem oi=new OrderItem();oi.setOrder(o);oi.setBook(b);oi.setQuantity(item.quantity());oi.setUnitPrice(b.getPrice());o.getItems().add(oi);subtotal=subtotal.add(b.getPrice().multiply(BigDecimal.valueOf(item.quantity())));}
+  BigDecimal shipping=subtotal.compareTo(new BigDecimal("500000"))>=0?BigDecimal.ZERO:new BigDecimal("25000");o.setSubtotal(subtotal);o.setShippingFee(shipping);o.setTotal(subtotal.add(shipping));orders.save(o);return ResponseEntity.status(201).body(view(o));}
+ @GetMapping("/orders/me") public List<Map<String,Object>> mine(java.security.Principal p){AppUser u=users.findByEmailIgnoreCase(p.getName()).orElseThrow();return orders.findByUserIdOrderByCreatedAtDesc(u.getId()).stream().map(this::view).toList();}
+ @GetMapping("/admin/orders") public List<Map<String,Object>> all(){return orders.findAllByOrderByCreatedAtDesc().stream().map(this::view).toList();}
+ @PatchMapping("/admin/orders/{id}/status") public ResponseEntity<?> status(@PathVariable Long id,@RequestBody @Valid StatusRequest r){return orders.findById(id).map(o->{o.setStatus(r.status());orders.save(o);return ResponseEntity.ok(view(o));}).orElse(ResponseEntity.notFound().build());}
+ private Map<String,Object> view(CustomerOrder o){Map<String,Object> m=new LinkedHashMap<>();m.put("id",o.getId());m.put("orderCode",o.getOrderCode());m.put("customer",o.getRecipientName());m.put("email",o.getEmail()==null?"":o.getEmail());m.put("phone",o.getPhone());m.put("address",o.getAddress());m.put("status",o.getStatus().name());m.put("subtotal",o.getSubtotal());m.put("shippingFee",o.getShippingFee());m.put("total",o.getTotal());m.put("createdAt",o.getCreatedAt());m.put("items",o.getItems().stream().map(i->Map.of("bookId",i.getBook().getId(),"title",i.getBook().getTitle(),"quantity",i.getQuantity(),"unitPrice",i.getUnitPrice())).toList());return m;}
+}
