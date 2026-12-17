@@ -19,6 +19,7 @@ public class DataInitializer {
     @Bean
     CommandLineRunner seed(UserRepository users, BookRepository books, PasswordEncoder encoder) {
         return args -> {
+            java.util.Set<String> seeded = new java.util.HashSet<>();
             if (adminEmail != null && !adminEmail.isBlank() && adminPassword != null && !adminPassword.isBlank()
                     && !users.existsByEmailIgnoreCase(adminEmail)) {
                 AppUser a = new AppUser();
@@ -77,6 +78,26 @@ public class DataInitializer {
                     b.setDescription(d[5]);
                     b.setCover(d[6]);
                     b.setRating(4.8);
+                    b.setReviews(0);
+                    b.setStock(30);
+                    b.setActive(true);
+                    books.save(b);
+                }
+            }
+            books.findAll().forEach(x -> seeded.add(x.getTitle()));
+            try (var in = getClass().getResourceAsStream("/extra-books.tsv")) {
+                for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
+                    String[] d = line.split("\t");
+                    if (seeded.contains(d[0])) continue;
+                    Book b = new Book();
+                    b.setTitle(d[0]);
+                    b.setAuthor(d[1]);
+                    b.setCategory(d[2]);
+                    b.setPrice(new BigDecimal(d[3]));
+                    b.setOldPrice(new BigDecimal(d[4]));
+                    b.setDescription(d[0] + " - " + d[1]);
+                    b.setCover("");
+                    b.setRating(4.5);
                     b.setReviews(0);
                     b.setStock(30);
                     b.setActive(true);

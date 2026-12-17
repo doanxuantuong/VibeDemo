@@ -5,3 +5,25 @@
 .auth-divider{display:flex;align-items:center;gap:12px;margin:19px 0;color:#999;font-size:9px;letter-spacing:1px}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:var(--line);flex:1}.google-signin-button{display:flex;justify-content:center;min-height:42px}.google-signin-button>div{max-width:100%}
 
 .book-editor{background:#f8f8f4;padding:18px;margin:14px 0 22px}.book-editor h3{font:18px var(--serif);color:var(--green);margin:0 0 13px}.book-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.book-editor input,.book-editor textarea{width:100%;padding:10px;border:1px solid var(--line);background:#fff;font:11px var(--sans)}.book-editor .wide{grid-column:1/-1}.book-editor textarea{min-height:75px;resize:vertical}.book-editor .btn-primary{margin-top:12px}.admin-cancel{margin-left:10px;border:1px solid var(--line);background:transparent;padding:11px 16px}.admin-actions{display:flex;gap:8px}.admin-actions button{border:1px solid var(--line);background:#fff;padding:6px 9px;font-size:9px;color:var(--green)}.table-row select{max-width:145px;padding:7px;border:1px solid var(--line);background:white;font-size:9px}@media(max-width:760px){.book-editor-grid{grid-template-columns:1fr}.book-editor .wide{grid-column:auto}.admin-actions{grid-column:1/-1}}
+
+.hero,.page-hero{position:relative;isolation:isolate}.hero::before,.page-hero::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(at 20% 30%,#ffd7a866,transparent 45%),radial-gradient(at 80% 20%,#b9a7ff55,transparent 45%),radial-gradient(at 60% 90%,#8fe0c466,transparent 45%);filter:blur(30px);animation:aurora 10s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:scale(1.15) rotate(5deg);filter:blur(45px) hue-rotate(40deg)}}
+.floating-book{animation:float 5s ease-in-out infinite alternate}.book-two{animation-delay:-2.5s}@keyframes float{to{translate:0 -22px;rotate:3deg}}
+.hero-orbit,.hero-sticker{animation:spin 18s linear infinite}@keyframes spin{to{rotate:360deg}}
+.modal-bg{position:fixed;inset:0;z-index:60;background:#0008;backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}.modal{background:var(--paper);padding:24px;border-radius:18px;width:min(460px,100%);max-height:90vh;overflow:auto;}
+.modal label{display:block;margin:8px 0}.modal input{width:100%;padding:8px}.line{display:flex;justify-content:space-between;gap:12px}.info-page{max-width:720px;min-height:50vh}.info-page details{padding:14px 0;border-bottom:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.page-hero{text-align:center;padding:64px 20px;overflow:hidden}.page-hero h1{font:600 44px var(--serif);margin:0 0 8px}.nav button.current{text-decoration:underline;text-underline-offset:8px}
+.header-actions .search-pill{display:flex;align-items:center;gap:8px;min-width:230px;padding:11px 18px;border-radius:99px;border:2px solid var(--terra);background:#fff;color:var(--ink);box-shadow:0 0 0 4px #bd765622;font-weight:600}
+@media(max-width:1100px){.header-actions .search-pill{min-width:0;padding:9px}.search-pill span{display:none}}
+.rail-wrap{position:relative}.rail{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px}.rail>*{flex:0 0 calc((100% - 66px)/4);min-width:200px;scroll-snap-align:start}
+.rail-btn{position:absolute;top:38%;z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:26px}.rail-btn.prev{left:-14px}.rail-btn.next{right:-14px}
+
+.product-info h3,.cart-item-info h3,.book-row>b,.mini-order span,.modal .line span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.product-card,.product-info,.cart-item-info,.mini-order>*{min-width:0}
+.product-grid:not(.shop-grid){grid-auto-columns:minmax(0,1fr)}
+.mini-order span small{display:block}
+.search-pill input{border:0;outline:0;background:none;flex:1;min-width:0;width:100%}.search-pill button{border:0;background:none;padding:0;display:flex}
+@media(max-width:1100px){.header-actions .search-pill{width:150px;padding:8px 10px}}
+@media(max-width:600px){.header-actions .search-pill{width:104px;gap:4px}}
